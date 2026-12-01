@@ -284,6 +284,20 @@ def _expand_zip(file_name: str, data: bytes) -> list[tuple[str, bytes]]:
     return out
 
 
+def _strip_top_folder(files: list[tuple[str, bytes]]) -> list[tuple[str, bytes]]:
+    """
+    Removes the folder that wraps everything in a zip (often named after the student, e.g. 'Dana_Cohen_hw1/'),
+    so it isn't sent to the model as part of every file name.
+    """
+    paths = [n.replace("\\", "/") for n, _ in files]
+    if not paths or any("/" not in p for p in paths):
+        return [(p, d) for p, (_, d) in zip(paths, files)]
+    tops = {p.split("/", 1)[0] for p in paths}
+    if len(tops) != 1:
+        return [(p, d) for p, (_, d) in zip(paths, files)]
+    return _strip_top_folder([(p.split("/", 1)[1], d) for p, (_, d) in zip(paths, files)])
+
+
 def read_submission(files: list[tuple[str, bytes]]) -> Submission:
     """
     Takes [(file name, bytes)], unpacks zip files, and returns a Submission:
@@ -301,6 +315,7 @@ def read_submission(files: list[tuple[str, bytes]]) -> Submission:
             raise SubmissionError(f"{name} is not a supported file type.")
     if not expanded:
         raise SubmissionError("The zip file has no .py or .pdf files in it.")
+    expanded = _strip_top_folder(expanded)
     if len(expanded) > MAX_FILES:
         raise SubmissionError(f"The submission has {len(expanded)} files. The limit is {MAX_FILES}.")
 
