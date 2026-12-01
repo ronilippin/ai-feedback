@@ -1,0 +1,55 @@
+{
+  "course_name": "Introduction to Artificial Intelligence",
+  "course_context": "Undergraduate intro course. Students know basic Python. Do not suggest libraries or algorithms that the assignment does not mention.",
+  "max_words": 400,
+  "assignments": [
+    {
+      "number": 1,
+      "title": "Search algorithms",
+      "open": true,
+      "due": "",
+      "instructions": "Implement BFS, UCS and A* for the maze problem in `maze.py`.\n\n1. Implement the three algorithms.\n2. For A*, define a heuristic and explain why it is admissible.\n3. In a short PDF report, compare the number of expanded nodes for each algorithm.",
+      "focus_points": "Section 1 (BFS, UCS):\n- Keeps a closed set so nodes aren't expanded twice\n- Common mistake: goal test when a node is added to the queue instead of when it is removed\n\nSection 2 (A*):\n- The heuristic is admissible, and the explanation is correct (not just \"it's Manhattan distance\")\n- Ties are broken consistently\n\nReport:\n- The comparison is explained, not only shown in a table\n- The numbers in the report match what the code returns\n- Doesn't matter: variable names, code style, report formatting"
+    },
+    {
+      "number": 2,
+      "title": "Assignment 2",
+      "open": false,
+      "due": "",
+      "instructions": "",
+      "focus_points": ""
+    },
+    {
+      "number": 3,
+      "title": "Assignment 3",
+      "open": false,
+      "due": "",
+      "instructions": "",
+      "focus_points": ""
+    },
+    {
+      "number": 4,
+      "title": "Assignment 4",
+      "open": false,
+      "due": "",
+      "instructions": "",
+      "focus_points": ""
+    },
+    {
+      "number": 5,
+      "title": "Assignment 5",
+      "open": false,
+      "due": "",
+      "instructions": "",
+      "focus_points": ""
+    },
+    {
+      "number": 6,
+      "title": "Assignment 6",
+      "open": false,
+      "due": "",
+      "instructions": "",
+      "focus_points": ""
+    }
+  ]
+}
