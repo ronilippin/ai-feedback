@@ -30,13 +30,13 @@ PROVIDER_COLORS = {"anthropic": "#B4553A", "openai": "#10A37F", "google": "#3B6F
 st.markdown(
     """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&display=swap');
 
 :root { --ink:#17233A; --muted:#5B6B82; --line:#D5DCE5; --paper:#F4F6F8; --green:#17233A; --amber:#E8A33D; }
-html, body, .stApp, [class*="st-"] { font-family: 'Source Sans 3', system-ui, sans-serif; }
+/* Body text uses Streamlit's own font (Source Sans). Only headings get a custom font, so icons stay untouched. */
 .stApp { background: var(--paper); color: var(--ink); }
 h1, h2, h3, .hero h1 { font-family: 'Bitter', Georgia, serif !important; letter-spacing: -0.005em; color: var(--ink); }
-.block-container { padding-top: 2.2rem; max-width: 820px; }
+.block-container { padding-top: 4.5rem; max-width: 820px; }  /* room for the Streamlit toolbar at the top */
 p, li { line-height: 1.55; }
 
 /* hero */
@@ -230,14 +230,6 @@ def student_page():
 
     # --- submit
     st.subheader(a["title"])
-    if a["show_instructions"]:
-        pdf = core.read_assignment_pdf(a)
-        if a.get("instructions"):
-            with st.expander("Assignment instructions"):
-                st.markdown(a["instructions"])
-        if pdf:
-            st.download_button("Download the assignment (PDF)", pdf, f"assignment{a['number']}.pdf",
-                               "application/pdf", key=f"apdf_{a['number']}")
 
     up = st.file_uploader(
         "Upload your code and PDF report as one .zip file",
@@ -366,8 +358,6 @@ def admin_page():
             title = st.text_input("Title", a["title"], help="Shown to students, e.g. 'Search algorithms'.")
             c1, c2 = st.columns(2)
             is_open = c1.toggle("Open for feedback", a["open"])
-            show = c1.toggle("Show instructions to students", a["show_instructions"],
-                             help="Off: the instructions and the PDF go only to the model.")
             due = c2.text_input("Due date (optional)", a.get("due", ""), placeholder="e.g. Dec 14")
 
             st.markdown("**The assignment**")
@@ -377,12 +367,12 @@ def admin_page():
                 st.caption(f"Current PDF: {a['pdf_file'].split('/')[-1]}, {pages} pages. "
                            "The model sees it as it is, including charts, tables and images.")
             new_pdf = st.file_uploader("Assignment PDF (optional)", type=["pdf"], key=f"apdf_up_{num}",
-                                       help=f"Sent to the model with every request, including charts and tables. "
+                                       help=f"Sent only to the model, with every request, including charts and tables. "
                                             f"Up to {core.MAX_ASSIGNMENT_PDF_PAGES} pages.")
             remove_pdf = st.checkbox("Remove the current PDF", key=f"rm_{num}") if current else False
             instructions = st.text_area(
                 "Assignment instructions (text)", a["instructions"], height=200,
-                help="Sent to the model. Students see it if 'Show instructions' is on. Markdown works. "
+                help="Sent only to the model; students don't see it here. "
                      "If you upload a PDF, you can leave this short or empty.")
             focus = st.text_area(
                 "What to check", a["focus_points"], height=260,
@@ -410,7 +400,7 @@ def admin_page():
                     pdf_change = (path, None)
                     cfg["assignments"][num - 1]["pdf_file"] = ""
                 cfg["assignments"][num - 1].update(
-                    {"title": title.strip() or f"Assignment {num}", "open": is_open, "show_instructions": show,
+                    {"title": title.strip() or f"Assignment {num}", "open": is_open,
                      "due": due.strip(), "instructions": instructions.strip(), "focus_points": focus.strip()})
                 save_course(cfg, f"assignment {num}", pdf_change)
 
